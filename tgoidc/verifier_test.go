@@ -7,7 +7,8 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -210,7 +211,7 @@ func TestVerifyFetchesRemoteKeySet(t *testing.T) {
 	var hits int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		hits++
-		_ = json.NewEncoder(w).Encode(jose.JSONWebKeySet{Keys: []jose.JSONWebKey{{Key: &k.PublicKey, KeyID: "k1", Algorithm: "RS256", Use: "sig"}}})
+		_ = json.MarshalWrite(w, jose.JSONWebKeySet{Keys: []jose.JSONWebKey{{Key: &k.PublicKey, KeyID: "k1", Algorithm: "RS256", Use: "sig"}}})
 	}))
 	defer srv.Close()
 	v, err := NewVerifier(context.Background(), testClientID,
@@ -230,7 +231,7 @@ func TestVerifyFetchesRemoteKeySet(t *testing.T) {
 var _ crypto.PublicKey = (*rsa.PublicKey)(nil)
 
 func TestParseUserID_InvalidJSONString(t *testing.T) {
-	if _, err := parseUserID(json.RawMessage(`"unterminated`)); err == nil {
+	if _, err := parseUserID(jsontext.Value(`"unterminated`)); err == nil {
 		t.Fatal("expected error for unterminated JSON string")
 	}
 }

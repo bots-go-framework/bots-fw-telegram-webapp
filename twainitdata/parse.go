@@ -1,7 +1,8 @@
 package twainitdata
 
 import (
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"net/url"
 	"strings"
@@ -34,7 +35,7 @@ func Parse(initData string) (InitData, error) {
 
 		// If passed value is valid in the context of JSON, it means, we could
 		// insert this value without formatting.
-		if isString := _stringProps[k]; !isString && json.Valid([]byte(val)) {
+		if isString := _stringProps[k]; !isString && jsontext.Value(val).IsValid() {
 			valFormat = "%q:%s"
 		}
 

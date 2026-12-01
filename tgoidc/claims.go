@@ -2,7 +2,8 @@ package tgoidc
 
 import (
 	"bytes"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"strconv"
 	"time"
@@ -32,26 +33,26 @@ type Claims struct {
 }
 
 type rawClaims struct {
-	ID                  json.RawMessage `json:"id"`
-	Name                string          `json:"name"`
-	GivenName           string          `json:"given_name"`
-	FamilyName          string          `json:"family_name"`
-	PreferredUsername   string          `json:"preferred_username"`
-	Picture             string          `json:"picture"`
-	PhoneNumber         string          `json:"phone_number"`
-	PhoneNumberVerified bool            `json:"phone_number_verified"`
+	ID                  jsonv1.RawMessage `json:"id"`
+	Name                string            `json:"name"`
+	GivenName           string            `json:"given_name"`
+	FamilyName          string            `json:"family_name"`
+	PreferredUsername   string            `json:"preferred_username"`
+	Picture             string            `json:"picture"`
+	PhoneNumber         string            `json:"phone_number"`
+	PhoneNumberVerified bool              `json:"phone_number_verified"`
 }
 
 // parseUserID accepts the "id" claim as a JSON number or a numeric string.
 // It returns 0 when the claim is absent or null.
-func parseUserID(raw json.RawMessage) (int64, error) {
+func parseUserID(raw jsonv1.RawMessage) (int64, error) {
 	raw = bytes.TrimSpace(raw)
 	if len(raw) == 0 || bytes.Equal(raw, []byte("null")) {
 		return 0, nil
 	}
 	s := string(raw)
 	if raw[0] == '"' {
-		if err := json.Unmarshal(raw, &s); err != nil {
+		if err := json.Unmarshal(raw, &s, jsonv1.DefaultOptionsV1()); err != nil {
 			return 0, fmt.Errorf("tgoidc: id claim: %w", err)
 		}
 	}
